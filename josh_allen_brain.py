@@ -1,8 +1,17 @@
+import os
 import random
-import nflreadpy as nfl
 import polars as pl
 
-pbp_raw = nfl.load_pbp(seasons=[2023])
+RUTA_PBP = r"C:\AnyLogic_Libs\ProyectoFutbol\play_by_play_2023.parquet"
+
+if os.path.exists(RUTA_PBP):
+    pbp_raw = pl.read_parquet(RUTA_PBP)
+else:
+    # Respaldo: intenta descargar y guarda copia local para la próxima vez
+    import nflreadpy as nfl
+    pbp_raw = nfl.load_pbp(seasons=[2023])
+    pbp_raw.write_parquet(RUTA_PBP)
+
 PBP_PARTIDO = pbp_raw.filter(
     (pl.col("season_type") == "REG") &
     (pl.col("play_type").is_in(["pass", "run"])) &
